@@ -40,7 +40,7 @@ Generic coding agents asked to audit a repository for post-quantum readiness oft
 ## Why Use `pqc-migration`?
 
 - **Focused triage, not regex noise:** Separates urgent confidentiality risks (TLS key exchange, RSA-OAEP / ECDH encryption exposed to "harvest now, decrypt later") from lower-urgency short-lived tokens (`RS256` JWTs) and skips symmetric primitives (`AES-256-GCM`, `SHA-256`, `HS256`).
-- **Saves AI tokens on earlier benchmark; recall trade-off:** In blind testing of a **prior version** (`B_7c`, `n=2`, 3 repos), structured scanning + triage used **68.4% fewer** input tokens than an unguided agent (`64.1k` vs `203.1k`) and **24.3% fewer** than rules-only (`84.7k`), with **0 false alarms** and **0 overclaiming** — though in later tests `B_7c` found fewer in-scope issues than rules-only (`50.0%` vs `86.4%`, and `57.1%` vs `96.4%` on `authelia`/`kubernetes-ingress`). `v1.0.0` has not yet been benchmarked on unseen repositories.
+- **Saves AI tokens on earlier benchmark; recall trade-off:** In blind testing of a **prior version** (`B_7c`, `n=2`, 3 repos), structured scanning + triage used **68.4% fewer** input tokens than an unguided agent (`64.1k` vs `203.1k`) and **24.3% fewer** than rules-only (`84.7k`), with **0 false alarms** and **0 overclaiming** — though in later tests `B_7c` found fewer in-scope issues than rules-only (`50.0%` vs `86.4%`, and `57.1%` vs `96.4%` on `authelia`/`kubernetes-ingress`). `v1.0.1` has not yet been benchmarked on unseen repositories.
 - **Zero dependencies & CI-friendly:** Runs offline with Python 3.8+ stdlib only, supports `.pqcignore` (with required `# <reason>` audit trail), `--fail-on`, and `--json` output.
 
 ### Example: How It Helps on a Real Codebase
@@ -165,9 +165,11 @@ python pqc-migration/scripts/scan_repo.py /path/to/repo --diff origin/main --fai
 python pqc-migration/scripts/check_tls.py https://example.com:443
 # Pass --allow-private only for private, loopback, or link-local targets such as [::1]
 python pqc-migration/scripts/check_tls.py https://[::1]:443 --allow-private
+# Compare the public edge with the origin behind it
+python pqc-migration/scripts/check_tls.py https://example.com:443 --origin https://origin.example.com:443
 ```
 
-The scanner's stdout output modes (`--json`, `--full`, `--sarif`, `--cbom`, `--graph`) are mutually exclusive; file outputs (`--json-out`, `--cbom-out`, `--graph-out`, `--sarif-out`) can be combined in a single scan pass. `--max-per-rule N` requires `--full` and a positive `N`; repeat `--exclude GLOB` to skip paths (a leading `./` is accepted). It skips common generated caches (`.pytest_cache`, `.mypy_cache`, `.ruff_cache`) and lockfiles such as `uv.lock`. The `--cbom` and `--graph` lockfile inventories use the same default directory exclusions. Old-runtime findings include Node.js 6–20, Go 1.0–1.23, Ruby 2, and PHP 7 container image tags.
+The scanner's stdout output modes (`--json`, `--full`, `--sarif`, `--cbom`, `--graph`) are mutually exclusive; file outputs (`--json-out`, `--cbom-out`, `--graph-out`, `--sarif-out`) can be combined in a single scan pass. `--max-per-rule N` requires `--full` and a positive `N`; repeat `--exclude GLOB` to skip paths (a leading `./` is accepted). It skips common generated caches (`.pytest_cache`, `.mypy_cache`, `.ruff_cache`) and lockfiles such as `uv.lock`. The `--cbom` and `--graph` lockfile inventories use the same default directory exclusions. Old-runtime findings include Node.js 6–20, Python 2.x and 3.6–3.11, Go 1.0–1.23, Ruby 2, and PHP 7 container image tags.
 
 IPv6 targets must be bracketed, for example `[::1]` or `https://[::1]:443`. Bare IPv6 targets return a usage error with a bracketing hint.
 
@@ -220,7 +222,7 @@ Claude Code, Antigravity (`/pqc-migration`, `/pqc-scan`, `/pqc-tls`, `/pqc-expan
 | **V1-file** (`pqc-report-full.md`) | **78.8%** (`26/33`) / **81.8%** (`27/33`) | **85.4%** (`41/48`) / **87.5%** (`42/48`) | 0 | 4.00 | 144.3 |
 | **V1-chat** (default summary) | **75.8%** (`25/33`) / **75.8%** (`25/33`) | **83.3%** (`40/48`) / **83.3%** (`40/48`) | 0 | 4.00 | 25.7 |
 
-- **5-point stability rule (`V1-chat` vs `C`, `n=3`):** `V1-chat` scores `25/33` (`75.8%`, both evaluators) vs `C` `27/33` (`81.8%`, both evaluators) = **`-6.1` percentage points** in-scope (`-4.2` pts All-GT: `40/48` vs `42/48`). Because `V1-chat` exceeded the 5-point in-scope threshold on that prior benchmark, `v1.0.0` should be treated as an **early release** until **Stage 4** fresh-repo blind validation is completed. `V1-file` (`pqc-report-full.md`) spans `26–27/33` in-scope and `41–42/48` All-GT.
+- **5-point stability rule (`V1-chat` vs `C`, `n=3`):** `V1-chat` scores `25/33` (`75.8%`, both evaluators) vs `C` `27/33` (`81.8%`, both evaluators) = **`-6.1` percentage points** in-scope (`-4.2` pts All-GT: `40/48` vs `42/48`). Because `V1-chat` exceeded the 5-point in-scope threshold on that prior benchmark, `v1.0.1` should be treated as an **early release** until **Stage 4** fresh-repo blind validation is completed. `V1-file` (`pqc-report-full.md`) spans `26–27/33` in-scope and `41–42/48` All-GT.
 - **Step C trigger & `(verify)` trap checks (post-`3d927d4`):** `20/20` on the 20-prompt trigger router (`10/10` true positives including informal PQC readiness queries, `10/10` true negatives); `3/3` with the `(verify)` rule vs `0/3` without it on blind version-support trap prompts.
 - **Stage 2 caveats:**
   - GT #3 (witness cosigning keys) on `traefik-helm` was missed in all 3 `V1new` runs despite the 9-category checklist.
@@ -243,7 +245,7 @@ Claude Code, Antigravity (`/pqc-migration`, `/pqc-scan`, `/pqc-tls`, `/pqc-expan
 
 - The ~25-line 7-block cap is **a cause** of the recall drop (`C` `86.4%` -> `C7` `72.7%`, `n=2`, `2` repos, `22` in-scope items, `1` item = `4.5` percentage points). On a separate `n=2` blind check (`authelia` @ `e20bff18`, `nginxinc/kubernetes-ingress` @ `fbae6103`), prior `B_7c` trailed `C` (`57.1%` vs `96.4%` in-scope; `61.1%` vs `94.4%` All-GT).
 - **Packaging & trigger checks:**
-  - Claude.ai package `pqc-migration-claude-ai.skill` (`12` files, SHA-256 `7918c4900757d76619dcd2a9fb47fcbf096b7c863efc7cabf7f7d7f8416db849`) is **unverified until the owner uploads it**; CI builds and validates its package structure. Claude Code / CLI package `pqc-migration.skill` (`42` files, SHA-256 `1374556aaa8d12117d406d7b5976a1591e32ceba6e4d45632961665872b72315`).
+  - Claude.ai package `pqc-migration-claude-ai.skill` (`20` files, SHA-256 `568486b8a099362c3dbd4e062cb944db97968014dddbd238e55920aca3603e91`) is **unverified until the owner uploads it**; CI builds and validates its package structure. Claude Code / CLI package `pqc-migration.skill` (`48` files, SHA-256 `b060f66bd4f775bafb6c6284b19533e79fb8720175c99ce41cf91324ce4ec86a`).
   - **Stage 3b per-language references:** `n=2`, 2 repos (`pomerium`, `traefik-helm`; Go/Helm only), no recall drop, tokens `+0.7%`, gain within noise (`16/22` to `18/22`, strict actionability agreement `10/16`); Python/Node/Java/.NET/Rust files unbenchmarked (lang-file match is inferred from file timestamps for six files, and `other.md` changed after the benchmark — nginx/Envoy line only; not hash-verified before the run).
   - **Tuning vs fresh-repo status:** `pomerium` and `traefik-helm` are now **tuning repos**; fresh-repo validation (**Stage 4**) has **not been run**.
   - Claude.ai `manual-plus-auto-trigger` description explicitly excludes symmetric crypto (`AES`, `SHA-256`, `bcrypt`) and general coding questions (**design intent, not measured** — must be hand-tested after upload to Claude.ai):

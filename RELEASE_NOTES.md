@@ -1,4 +1,4 @@
-# pqc-migration v1.0.0
+# pqc-migration v1.0.1
 
 ## What's New Since v0.1.0-beta.4
 - **Chat recall & signing coverage (`SKILL.md`, `scan_repo.py`)**:
@@ -28,10 +28,10 @@
 - **Portable skill + agent-specific manual commands (`pqc-migration/SKILL.md`, `pqc-migration/commands/`, `pqc-migration/scripts/install_commands.py`)**: `SKILL.md` uses pure Agent Skills spec frontmatter (auto-trigger + `/pqc-migration`); `commands/claude/*.md` (`disable-model-invocation: true`, `argument-hint`) and `agents/openai.yaml` (`allow_implicit_invocation: false`) preserve manual-only invocation.
 
 ## Release Assets
-- **Claude Code / CLI agents** (`pqc-migration.skill`, `46` files, includes `commands/`, `agents/openai.yaml`, `references/agent-setup.md`, and `references/lang/*.md`):
-  - SHA-256: `8d284cffa3d392234452ba038c82c735ec7f642c0b191b652d119102d43683b6`
-- **Claude.ai web/desktop upload** (`pqc-migration-claude-ai.skill`, `18` files, frontmatter limited to `name`, `description`, `compatibility`, includes `references/lang/*.md`):
-  - SHA-256: `71fec411471ccc264c587b516dd908e1a5ec1292ec931c13cbe6d8b6bbaf25af`
+- **Claude Code / CLI agents** (`pqc-migration.skill`, `48` files, includes `commands/`, `agents/openai.yaml`, `references/agent-setup.md`, and `references/lang/*.md`):
+  - SHA-256: `b060f66bd4f775bafb6c6284b19533e79fb8720175c99ce41cf91324ce4ec86a`
+- **Claude.ai web/desktop upload** (`pqc-migration-claude-ai.skill`, `20` files, frontmatter limited to `name`, `description`, `compatibility`, includes `references/lang/*.md`):
+  - SHA-256: `568486b8a099362c3dbd4e062cb944db97968014dddbd238e55920aca3603e91`
 
 ## Contributors
 Thank you to everyone who helped bring `pqc-migration` to **v1.0.0** — every PR, rule fix, review, issue report, and live test made this release stronger!
@@ -61,7 +61,7 @@ Run `python pqc-migration/scripts/install_commands.py --agent <name> --dest <pro
 For **Claude.ai**, enable **Code execution and file creation** under **Settings > Capabilities**, upload `pqc-migration-claude-ai.skill` under **Settings > Capabilities > Skills**, and toggle the skill on.
 
 ## Verification Status
-- **CI result**: GitHub Actions `Check` (`check.yml`) passing (`check (ubuntu-latest, 3.12)`, `check (ubuntu-22.04, 3.8)`, `check (windows-latest, 3.12)`, `check-macos`, `pr-guards`). On `develop`, `unittest` runs `138` tests (one live TLS test skipped without `PQC_LIVE=1` + OpenSSL 3.5+); `selftest.py` reports `187 PASS, 2 SKIP` on Windows with `pqc-migration-claude-ai.skill` built (`3 SKIP` without it); WSL `selftest.py` passes (`0 FAIL, 0 SKIP` with OpenSSL 3.5.0).
+- **CI result**: GitHub Actions `Check` (`check.yml`) passing (`check (ubuntu-latest, 3.12)`, `check (ubuntu-22.04, 3.8)`, `check (windows-latest, 3.12)`, `check-macos`, `pr-guards`). On `develop`, `unittest` runs the full test suite (one live TLS test skipped without `PQC_LIVE=1` + OpenSSL 3.5+); `selftest.py` reports `187 PASS, 2 SKIP` on Windows with `pqc-migration-claude-ai.skill` built (`3 SKIP` without it); WSL `selftest.py` passes (`0 FAIL, 0 SKIP` with OpenSSL 3.5.0).
 - **Claude.ai upload result**: `NOT TESTED` (pending manual upload of `pqc-migration-claude-ai.skill`; CI builds and validates its package layout).
 - **Prompt & slash-command test result**: `20/20` on the 20-prompt trigger router (`10/10` true positives, `10/10` true negatives) and `3/3` with `(verify)` vs `0/3` without on blind version-support trap prompts; Antigravity live-tested end-to-end on Windows (`/pqc-migration`, `/pqc-scan`, `/pqc-tls <host>`, `/pqc-expand` via `~/.gemini/config/skills/pqc-migration/`); Claude.ai web UI hand-test `NOT TESTED`.
 

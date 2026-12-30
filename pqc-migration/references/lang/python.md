@@ -7,4 +7,4 @@
   - *Safe (Ignore):* `AESGCM`/`Fernet` (with 256-bit key), `HS256`, `hashlib.sha256`/`512`, `hmac`, `argon2`/`bcrypt`/`scrypt`.
 - **Replacements:**
   - TLS KEX: TLS 1.3 `X25519MLKEM768` negotiation depends on the OpenSSL build Python links against — check with `python -c "import ssl; print(ssl.OPENSSL_VERSION)"` (needs OpenSSL 3.5+ and no `set_ecdh_curve`/`set_ciphers`/`OP_NO_TLSv1_3` downgrade).
-  - App KEM / Signatures (`ML-KEM`, `ML-DSA`, `SLH-DSA`): `liboqs-python` or `cryptography` (51.0.0 adds ML-KEM/ML-DSA with OpenSSL 3.5+/AWS-LC/BoringSSL, X.509 ML-DSA per RFC 9881, and OpenSSL 4.1.1 wheels; last checked: 2026-12-24, source: https://cryptography.io/en/latest/changelog/).
+  - App KEM / Signatures (`ML-KEM`, `ML-DSA`, `SLH-DSA`): `liboqs-python` or `cryptography` (ML-KEM/ML-DSA need AWS-LC or BoringSSL in 47.0.0; 48.0.0+ also supports OpenSSL 3.5+, so the standard wheels include them; 49.0.0+ signs and verifies X.509 with ML-DSA; last checked: 2026-12-30, source: https://cryptography.io/en/latest/changelog/).

@@ -30,7 +30,7 @@
   - Trim `SKILL.md` overhead (`#324`) and fix `check_report.py` negated/redacted handling (`#322`).
   - Bump `SKILL_VERSION` / `cbom.py` / `graph.py` / `SKILL.md` to `1.0.0` (note: Stage 4 fresh-repo blind benchmark re-run is pending and noted honestly in `RELEASE_NOTES.md`).
 
-## v0.1.0-beta.6 (2026-12-24)
+## v0.1.0-beta.6 (2026-12-24, untagged — folded into v1.0.0)
 - **Performance & precision (`scan_repo.py`)**:
   - Add zero-backtracking lowercase keyword prefilter (`_RULE_KEYWORDS`) and hoist per-file glob filtering + `ast_python` import, cutting total 6-repo scan time (`5,186` files) from `383.5s` to `~16.7s` single-pass (4 artifacts).
   - Fix Go/Rust TLS precision: suppress Go `(*ecdsa.PublicKey).ECDH()` conversions, Go `tls.VersionTLS1[012]: "TLSv1..."` label maps, struct tags (`TLSMinVersion string`), `ciphers.TLSVersion(...)` wrappers, dynamic `CurvePreferences = append(..., var)` loops, `len(...CurvePreferences)` checks, `MinVersion: x.TLSMinVersion` pass-throughs, Rust enum wire-code match arms, quoted error strings, and CRD YAML `description:` lines; downgrade Go 1.24+ `MinVersion: tls.VersionTLS12` to `INFO`; add block-level `PQ_SUPPRESS`.
@@ -47,7 +47,7 @@
   - Extract `references/report-template.md` and slim `SKILL.md` (`#287`); add `tools/check_report.py --full` validator (`#285`); add exposure-aware triage, idempotent key-gen/DR rules, and action-plan table columns (`#284`).
   - Enforce YAML mapping structure for `SKILL.md` `metadata:` in `tools/check.py` (`#296`) with regression tests in `tests/test_frontmatter.py` (`#306`).
 
-## v0.1.0-beta.5 (2026-12-24)
+## v0.1.0-beta.5 (2026-12-24, untagged — folded into v1.0.0)
 - **Security & TLS probing**:
   - `check_tls.py`: validate resolved IPs via `socket.getaddrinfo` (blocking DNS rebinding to private/loopback/link-local IPs unless `--allow-private` is passed), pin validated IPs for `openssl s_client`, parse full `cert_chain`, add `--origin` edge-vs-origin comparison, probe extra hybrid PQ groups, and warn on P-256 CA certs.
 - **Inventory, AST, graph & CI outputs**:

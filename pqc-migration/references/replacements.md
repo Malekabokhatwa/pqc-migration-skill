@@ -22,10 +22,10 @@ Always pair classical + PQ for key exchange. Defaults: `ML-KEM-768`, `ML-DSA-65`
 
 - **CDN/Cloudflare:** usually on at edge; check origin separately.
 - **nginx** (OpenSSL 3.5+): `ssl_protocols TLSv1.2 TLSv1.3;` + `ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;`
-- **Apache** (OpenSSL 3.5+): `SSLOpenSSLConfCmd Groups X25519MLKEM768:X25519:secp256r1`
+- **Apache** (OpenSSL 3.5+; last checked: 2026-12-30, source: https://openssl-library.org/post/2025-04-08-openssl-35-final-release/): `SSLOpenSSLConfCmd Groups X25519MLKEM768:X25519:secp256r1`
 - **Caddy / Go:** Go 1.24+ enables hybrid by default (last checked: 2026-12-08, source: https://go.dev/doc/go1.24); rebuild.
 - **AWS ALB/NLB/CloudFront:** check AWS docs for current PQ TLS policy names.
-- **Node.js:** check `node -p process.versions.openssl` (needs 3.5+) or terminate at nginx/CDN.
+- **Node.js:** check `node -p process.versions.openssl` (needs 3.5+; last checked: 2026-12-30, source: https://openssl-library.org/post/2025-04-08-openssl-35-final-release/) or terminate at nginx/CDN.
 - **Java:** JDK 24+ ships ML-KEM/ML-DSA APIs (last checked: 2026-12-08, source: https://openjdk.org/jeps/496, https://openjdk.org/jeps/497); check release notes for hybrid TLS (verify).
 
 ## 3. Libraries (verify versions)

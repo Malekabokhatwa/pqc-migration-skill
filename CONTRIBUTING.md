@@ -13,5 +13,5 @@ Thank you for contributing. Please follow this workflow:
 
 - **Passing checks does not mean approval:** Maintainers review the full diff (including tests and Markdown) and benchmark any change to `RULES` or `SKILL.md` themselves — **do not submit benchmark numbers**.
 - **AI-assisted PRs:** Must be disclosed in the PR template and include the local `python tools/check.py` output.
-- **Technical constraints:** Python 3.8+ standard library only (no third-party runtime or gate dependencies), no custom cryptography, and no unverified version claims (`last checked: unverified` or `last checked: <YYYY-MM-DD>, source: <URL>`).
+- **Technical constraints:** Python 3.8+ standard library only (no third-party runtime or gate dependencies; building the package needs `build`, which fetches `hatchling>=1.25`), no custom cryptography, and no unverified version claims (`last checked: unverified` or `last checked: <YYYY-MM-DD>, source: <URL>`).
 - **Windows & WSL:** Scripts and tests must pass on Windows, macOS, and Linux/WSL. On Windows without OpenSSL 3.5+, live TLS handshake tests skip; on WSL/Linux with OpenSSL 3.5+ on `PATH`, `selftest.py` runs the live `s_server` suite.

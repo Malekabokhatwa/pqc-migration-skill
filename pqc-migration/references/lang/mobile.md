@@ -6,7 +6,7 @@
   - *Android:* `OkHttp` (`CertificatePinner`, `ConnectionSpec`), `network_security_config.xml` (`<pin-set>`, `<trust-anchors>`), `Conscrypt`, `jdk.tls.namedGroups`, `build.gradle*`, `libs.versions.toml`.
   - *KMP:* `commonMain`/`androidMain`/`iosMain` `Ktor` engines (`OkHttp`, `Darwin`, `CIO`), `dev.whyoleg.cryptography` (`cryptography-kotlin`), `libs.versions.toml`.
 - **Quantum-vulnerable vs safe:**
-  - *Do now (Pinning):* Hardcoded intermediate/root pins (`CertificatePinner`, `<pin-set>`, `TrustKit`, `react-native-ssl-pinning`). Windows (Feb 23, 2027) and Chrome/Edge (Mar 15, 2027) plan to reject P-256 CA chains (`last checked: 2026-12-26, source: https://blog.cloudflare.com/`); P-256 intermediate pins can break un-updated apps.
+  - *Do now (Pinning):* Hardcoded intermediate/root pins (`CertificatePinner`, `<pin-set>`, `TrustKit`, `react-native-ssl-pinning`). Windows (Feb 23, 2027) and Chrome/Edge (Mar 15, 2027) plan to reject P-256 CA chains (`last checked: 2026-12-30, source: https://blog.cloudflare.com/pq-your-domain/`); P-256 intermediate pins can break un-updated apps.
   - *Do now (HNDL):* TLS 1.2-only `ConnectionSpec`, app-layer RSA/ECDH encryption (`SecKeyCreateEncryptedData`, `react-native-rsa-native`).
   - *Plan / Flexible:* Device signing (`P256`/`Ed25519`/`SecKeyCreateRandomKey`), JWTs — keep configurable; plan `ML-DSA-65` for long-lived sigs.
   - *Safe (Ignore):* `AES-256-GCM`, `SHA-256`, `bcrypt`/`argon2`, OS keystore/keychain wrapping symmetric keys.
