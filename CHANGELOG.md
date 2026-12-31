@@ -1,9 +1,50 @@
 # Changelog
 
 ## Unreleased
+- **Offline TLS negotiated-group log summarizer (`summarize_tls_logs.py`, `cli.py`, `pyproject.toml`)**:
+  - Add offline privacy-safe `summarize_tls_logs.py` (`pqc-tls-logs` / `pqc-migration-skill tls-logs`) to aggregate negotiated TLS groups from Nginx (`$ssl_curve`), Envoy JSON, HAProxy, and plain logs (counts/percentages only; no raw IPs, rejects symlinks/binary/oversized inputs).
+
+## 1.1.0 — 2026-12-31
+- **Winter of Code Social (WOCS) 2026 onboarding & automation (`#413`, `#414`)**:
+  - Add WOCS 2026 quickstart to `README.md`, plus issue-claiming rules (`/claim`, max 3 open issues/PRs), WOCS label rules, Python 3.8+ setup notes, and explicit AI Policy in `CONTRIBUTING.md`.
+  - Upgrade `.github/workflows/issue-limit.yml` to Hybrid WOCS mode (verified `wocs-registry` allowlist + merged `wocs` PR check + maintainer/mentor `/approve @username` + concurrency serialization) and add `.github/workflows/wocs-pr-guard.yml` (metadata-only `pull_request_target` auto-copy of `wocs` + level labels, typo & assignee-mismatch warnings) with `tests/test_wocs_workflows.py`.
+- **Offline X.509/PEM/DER certificate inspector & pairing/IPsec benchmark (`#404`, `cert_inspect.py`, `scan_repo.py`, `cbom.py`, `benchmarks/pairing_ipsec_eval.json`)**:
+  - Cap binary DER certificate reads in `scan_repo.py` to `cert_inspect.MAX_CERT_BYTES + 1` before calling `parse_der_certificate()`.
+  - Add pure-stdlib ASN.1/DER/PEM X.509 inspector (`cert_inspect.py`) extracting public-key algorithm, named curve, bit size, `BasicConstraints` CA flag, and NIST Dec 30, 2026 transition tier without OpenSSL or external deps (never parses private keys).
+  - Inspect binary DER certificates (`.der`/`.cer`/`.crt`) and PEM `CERTIFICATE` blocks in `scan_repo.py` (`HIGH` for non-test DSA / RSA `<2048`-bit, `MEDIUM` for non-test `<384`-bit EC CA) and emit CycloneDX 1.6 `assetType="certificate"` with `pqc:cert_*` / `pqc:nist_tier` properties in `cbom.py`.
+  - Benchmark 5 real pairing/IPsec OSS repos (`py_ecc`, `blst`, `gnark-crypto`, `strongswan`, `libreswan` -> `benchmarks/pairing_ipsec_eval.json`): fixed universal `tests`/`docs` path classifications (`testing`, `test_vectors`, `test-vectors`, `man`, `.chglog`, `issue_template`, `news`, `changes`, `.gitignore`, manpage suffixes) and `"not implemented"` `jwt-sig` debug-log FPs (`libreswan` `HIGH` `99 -> 8`, `strongswan` `HIGH` `28 -> 23` / `MEDIUM` `16 -> 11`, `0` SARIF orphans).
+- **USG Dec 30, 2026 Joint Statement & NIST Accelerated Timelines (`scan_repo.py`, `cbom.py`, `graph.py`, `check_tls.py`, `SKILL.md`, `references/replacements.md`)**:
+  - Add `HIGH` rules `pairing-ecc` (BLS12-381, BN254, `blst`, `py_ecc`, `ark-bls12-381`, `ark-bn254`, `gnark-crypto`, `@noble/curves/bls12-381`, etc.), `deprecated-dh` (IKE groups 22/23/24, RFC 5114, `modp1024`/`1536`/`2048s256`, Terraform `phase1_dh_group_numbers`), and `dsa-sign` (`ssh-dss`, `SHA*withDSA`, `dsa.Sign`/`Verify`, `openssl dgst -dsa`) with `pos/`/`neg/` fixtures.
+  - Escalate `dsa-keygen` to `HIGH` and classify `pairing-ecc`, `deprecated-dh`, `dsa-keygen`, and `dsa-sign` as `urgency="immediate_mitigation"` / `bucket="DO NOW"` in `graph.py`.
+  - Expand `ecc-keygen` for `secp256k1`/`k256::`/`P-224`/`secp224r1`, add `ssh-dss AAAA` to `key-files`, and enrich `ecc-keygen`/`jwt-sig`/`rsa-sign` and `check_tls.py` notes to distinguish `<384`-bit ECC (deprecated now, disallowed after Dec 31, 2027) from interim `P-384`/`P-521` (deprecated after Dec 31, 2028) and call out `SecP384r1MLKEM1024` for CNSA 2.0 / NSS environments.
+  - Add pairing-based ECC libraries to `cbom.py` `CRYPTO_PKG_RX` / `CLASSICAL_ONLY_PKGS` and map `pairing-ecc`, `deprecated-dh`, and `dsa-sign` in `PRIMITIVE_MAP`.
+  - Add dated primary-source citations for EO 14412, Dec 2 & Dec 30, 2026 Joint Statements, CNSA 2.0, and NIST Cryptographic Algorithm Transitions (superseding SP 800-131A / IR 8547) in `SKILL.md` and `references/replacements.md` (`tests/golden/report.json` updated for `jwt-sig` note text).
 - **Scanner & TLS reporting (`scan_repo.py`, `check_tls.py`, `SKILL.md`, `references/report-template.md`)**:
   - Add additive best-effort `config_source` (`config` | `hardcoded` | `unknown`) field to findings and markdown output (updates `tests/golden/{full.txt,report.json}`); dependency manifests (`MANIFESTS` / `crypto-libs`) stay `unknown`.
   - Note on `PQ_KEY_EXCHANGE_OK` verdicts that a live probe proves server capability with the probing client only, and add observed negotiated TLS groups guidance (`$ssl_curve` / server logs) and `Change Type` column in `report-template.md`.
+- **Scanner, AST & classification (`scan_repo.py`, `scan_paths.py`)**:
+  - Add `tls-groups-pq` rule metadata to SARIF `tool.driver.rules` so hybrid PQ findings never emit orphan `ruleId`s.
+  - Downgrade comment-only `pqc-present`/`tls-groups-pq` hits to `confidence="low"`, `severity="INFO"` (preventing false `pqc` status in CBOM).
+  - Track Rust `#[cfg(test)]` inline test blocks (brace-depth aware, skipping comments/strings/raw strings) and downgrade hits inside them to `path_type="tests"`, `confidence="low"`, `severity="INFO"`.
+  - Remove `"migrations"` from `docs` path classification so migration code stays `src`; add universal conventions `test-d` (`tests`) and `cookbook` (`docs`).
+  - Include `skill_version` in both `--json` stdout and `--json-out` payloads for schema parity.
+  - Tighten non-YAML `PQ_SUPPRESS` window heuristics so unrelated classical lines in separate branches/functions or reversed-order lists are not suppressed.
+  - Reduce manifest/FP noise: skip `pyproject.toml` `[tool.pytest]`/`filterwarnings` and metadata keys, restrict `package.json` `pqc-present` to dependency sections, restrict `composer.json` `crypto-libs`/`pqc-present` to `require`/`require-dev`, skip bare Rust `use p256::`/`use p384::` imports in `ecc-keygen`, skip SSH prefix/blocklist constants in `rsa-sign`, and skip unsupported-curve deny-lists/error literals in `kex-ecdh`.
+  - Improve recall: detect PHP `openssl_sign`/`openssl_verify`/`sodium_crypto_sign_detached`/`sodium_crypto_sign_verify_detached`, Python `padding.PKCS1v15()`, and shell/infra `openssl dhparam` / `ffdhe*` (with `_RULE_KEYWORDS` sync test).
+  - Collect filtered lockfiles and `MANIFEST_DEP_NAMES` (`pom.xml`) during `iter_files()` and cache Python AST edges in `scan()` for single-pass reuse across `cbom.py` and `graph.py`.
+- **CBOM & Graph (`cbom.py`, `graph.py`)**:
+  - Exclude operational leads (`backup-upload`) from CycloneDX `cryptographic-asset` components (counted in `pqc:operational_leads_excluded`).
+  - Map `rsa-keygen` and `ecc-keygen` to primitive `"unknown"` when usage context is unavailable; emit `pqc:migration_status="needs-review"` for low-confidence/non-prod `pqc-present`/`tls-groups-pq` hits.
+  - Emit primary upgraded `finding["line"]` first in `evidence.occurrences`.
+  - Support safe Maven `pom.xml` dependency extraction (`<!DOCTYPE`/`<!ENTITY` rejected before XML parsing, `${...}` property resolution, `pkg:maven/...` PURLs) while keeping `pom.xml` scanned as a manifest.
+  - Respect `.gitignore`, `.pqcignore`, `--exclude`, and `--diff` across CBOM and Graph lockfile/AST inputs and keep `backup-upload`/`tls-groups-pq`/low-confidence `pqc-present` in `SKIPPED`.
+- **TLS probing (`check_tls.py`)**:
+  - Add `--strict` flag exiting `3` on `UNTESTABLE_LOCALLY` (OpenSSL < 3.5); default exit codes preserved (`0`/`1`/`2`).
+  - Fall back across all validated public resolved IPs on connection `ERROR` while still rejecting the entire target if any resolved IP is non-public (unless `--allow-private`).
+- **Packaging, skill & docs (`pyproject.toml`, `SKILL.md`, `references/`, `README.md`, `benchmarks/`)**:
+  - Set `Development Status :: 4 - Beta` in `pyproject.toml` pending Stage 4 unseen-repo agent validation.
+  - Tighten `SKILL.md` (one-time `selftest`, preserve all distinct confirmed categories, document `check_tls.py --strict`) and enrich `references/lang/*.md`.
+  - Document the 8-repo unseen deterministic scanner evaluations (`benchmarks/unseen_eval_batch_{a,b}.json`) and archive historical evaluation notes in `benchmarks/README.md`.
 
 ## v1.0.1 (2026-12-29)
 - **PyPI packaging (`pyproject.toml`, `pqc_migration_cli/`, `.github/workflows/publish-pypi.yml`)**:

@@ -1,4 +1,27 @@
+# pqc-migration v1.1.0
+
+## What's New Since v1.0.1
+- **Offline X.509 PEM/DER certificate inspector (`#404`)**: Pure-stdlib `cert_inspect.py` inspects `.der`/`.cer`/`.crt` files and PEM `CERTIFICATE` blocks (never parses private keys), bounds DER reads to `MAX_CERT_BYTES + 1`, reports NIST transition tiers, and emits CycloneDX 1.6 `assetType="certificate"` entries in `cbom.py`.
+- **USG Dec 30, 2026 Joint Statement & NIST timelines (`#403`)**: Added `HIGH` rules `pairing-ecc`, `deprecated-dh`, and `dsa-sign`; escalated `dsa-keygen`; expanded `ecc-keygen` and `key-files`; updated `cbom.py`, `graph.py`, `check_tls.py`, `SKILL.md`, and `references/replacements.md` with dated primary-source citations.
+- **Scanner, CBOM, Graph, TLS & Security improvements (`#402`, `#399`, `#398`, `#395`, `#394`, `#393`, `#392`, `#391`, `#374`, `#369`)**: Added `config_source`, Rust `#[cfg(test)]` tracking, `tls-groups-pq` SARIF rule metadata, Go 1.24+ subdir `go.mod` detection, `10 MB` lockfile cap, worktree-safe `tools/install_hooks.py`, and hardened redaction / Mermaid escaping / installer reparse-point checks.
+- **Winter of Code Social (WOCS) 2026 onboarding & automation (`#413`, `#414`)**: Added WOCS quickstart and explicit AI Policy to `README.md`/`CONTRIBUTING.md`, upgraded `issue-limit.yml` to Hybrid WOCS mode, and added `wocs-pr-guard.yml` with `tests/test_wocs_workflows.py`.
+- **Docs & benchmarks (`#400`, `#401`)**: Added lean GitHub Pages docs (`docs/`), Stage 4 pilot scaffold, and pairing/IPsec benchmark (`benchmarks/pairing_ipsec_eval.json`).
+
+**Contributors credited since `v1.0.1`:** @m7wr (`#394`), @strathwelldynamics-spec (`#369`), @imsurya26 (`#395`, `#374`), @AJambla (`#398`).
+
+---
+
 # pqc-migration v1.0.1
+
+## Release Assets
+- **Claude Code / CLI agents** (`pqc-migration.skill`, `48` files, includes `commands/`, `agents/openai.yaml`, `references/agent-setup.md`, and `references/lang/*.md`):
+  - SHA-256: `b060f66bd4f775bafb6c6284b19533e79fb8720175c99ce41cf91324ce4ec86a`
+- **Claude.ai web/desktop upload** (`pqc-migration-claude-ai.skill`, `20` files, frontmatter limited to `name`, `description`, `compatibility`, includes `references/lang/*.md`):
+  - SHA-256: `568486b8a099362c3dbd4e062cb944db97968014dddbd238e55920aca3603e91`
+
+---
+
+# pqc-migration v1.0.0
 
 ## What's New Since v0.1.0-beta.4
 - **Chat recall & signing coverage (`SKILL.md`, `scan_repo.py`)**:
@@ -26,12 +49,6 @@
 - **Live TLS 1.3 probe (`pqc-migration/scripts/check_tls.py`)**: Uses local `openssl` (3.5+ required for PQ KEM tests) to test whether a live endpoint negotiates `X25519MLKEM768` (`UNTESTABLE_LOCALLY` if local `openssl` < 3.5.0).
 - **Full file + compact chat summary (`pqc-migration/SKILL.md`)**: Writes complete findings to `pqc-report-full.md` and outputs a ~25-line 7-block summary in chat (`VERDICT`, `DO NOW`, `PLAN LATER`, `KEEP FLEXIBLE`, `SKIPPED`, `VERIFY`, `NOT CHECKED`).
 - **Portable skill + agent-specific manual commands (`pqc-migration/SKILL.md`, `pqc-migration/commands/`, `pqc-migration/scripts/install_commands.py`)**: `SKILL.md` uses pure Agent Skills spec frontmatter (auto-trigger + `/pqc-migration`); `commands/claude/*.md` (`disable-model-invocation: true`, `argument-hint`) and `agents/openai.yaml` (`allow_implicit_invocation: false`) preserve manual-only invocation.
-
-## Release Assets
-- **Claude Code / CLI agents** (`pqc-migration.skill`, `48` files, includes `commands/`, `agents/openai.yaml`, `references/agent-setup.md`, and `references/lang/*.md`):
-  - SHA-256: `b060f66bd4f775bafb6c6284b19533e79fb8720175c99ce41cf91324ce4ec86a`
-- **Claude.ai web/desktop upload** (`pqc-migration-claude-ai.skill`, `20` files, frontmatter limited to `name`, `description`, `compatibility`, includes `references/lang/*.md`):
-  - SHA-256: `568486b8a099362c3dbd4e062cb944db97968014dddbd238e55920aca3603e91`
 
 ## Contributors
 Thank you to everyone who helped bring `pqc-migration` to **v1.0.0** — every PR, rule fix, review, issue report, and live test made this release stronger!
